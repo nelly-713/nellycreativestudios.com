@@ -1862,3 +1862,7 @@ input:focus {
 .about-quote{margin:2.2rem 0 2.6rem;padding:0 0 0 1.6rem;border-left:1px solid var(--gold)}
 .about-editorial .about-quote p,.about-quote p{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:400;font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.3;color:var(--black);margin:0 0 1rem}
 .about-editorial .about-quote cite,.about-quote cite{font-family:'Jost',sans-serif;font-style:normal;font-size:.64rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+
+/* cg-cardfit: per-photo scale on shop cards */
+.product-img img{transform:scale(var(--fit,1))}
+.product-card:hover .product-img img{transform:scale(calc(var(--fit,1) * 1.07))}
