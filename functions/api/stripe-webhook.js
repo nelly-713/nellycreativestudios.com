@@ -1,3 +1,5 @@
+import { handleGiftCredits, handleRedemption } from '../_lib/gift-credit.js';
+
 export async function onRequestPost(context) {
   const RESEND_API_KEY = context.env.RESEND_API_KEY;
   const FROM_EMAIL = context.env.FROM_EMAIL || 'nelly@nellycreativestudios.com';
@@ -51,7 +53,7 @@ export async function onRequestPost(context) {
           console.log('Owner notification email failed:', await notifyRes.text());
         }
 
-        if (customerEmail) {
+        if (customerEmail && pi.metadata?.gift_only !== '1') {  // gift-credit-only orders get the certificate email instead
           const customerRes = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: {'Authorization': 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json'},
@@ -71,6 +73,10 @@ export async function onRequestPost(context) {
       } else {
         console.log('RESEND_API_KEY not set — skipping order emails');
       }
+
+      // cg-gift: gift credit certificates
+      try { await handleGiftCredits(pi, context.env); } catch (e) { console.log('Gift credit error:', e.message); }
+      try { await handleRedemption(pi, context.env); } catch (e) { console.log('Gift credit redemption error:', e.message); }
     }
 
     return new Response(JSON.stringify({received: true}), {status:200, headers:{'Content-Type':'application/json'}});

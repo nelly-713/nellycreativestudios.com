@@ -33,6 +33,7 @@
           name: product.name,
           price: parseFloat(product.price),
           image: product.image,
+          gift: product.gift || undefined,
           qty: 1
         });
       }
@@ -259,6 +260,23 @@
 
     // Open cart after short delay
     setTimeout(openCart, 300);
+  };
+
+  // cg-gift: add a gift credit (amount, names, message and delivery chosen on the Gift Credit page)
+  window.addGiftCredit = function(g) {
+    Cart.load();
+    var how = g.delivery === 'card' ? 'printed card' : (g.delivery === 'them' ? 'emailed to ' + (g.to || 'recipient') : 'emailed to you');
+    Cart.add({
+      id: 'gift-credit-' + Date.now(),
+      name: 'Gift Credit' + (g.to ? ' for ' + g.to : '') + ' (' + how + ')',
+      price: g.amount,
+      image: '/images/gift-credit-certificate.jpg',
+      gift: g
+    });
+    try { if (window.gtag) gtag('event','add_to_cart',{currency:'USD',value:parseFloat(g.amount),items:[{item_id:'gift-credit',item_name:'Gift Credit',price:parseFloat(g.amount),quantity:1}]}); } catch(e) {}
+    updateBadge(Cart.count());
+    renderCart();
+    setTimeout(openCart, 200);
   };
 
   // ── Checkout with all cart items ──

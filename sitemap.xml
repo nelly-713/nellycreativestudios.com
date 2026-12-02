@@ -723,4 +723,10 @@
     <image:image><image:loc>https://nellycreativestudios.com/images/day-and-night-turquoise-leopard-opal-drop-earrings.jpg</image:loc></image:image>
     <image:image><image:loc>https://nellycreativestudios.com/images/day-and-night-turquoise-leopard-opal-drop-earrings-worn.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/gift-credit</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

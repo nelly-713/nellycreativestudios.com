@@ -456,6 +456,11 @@
       <span class="summary-line-value" id="summary-subtotal">—</span>
     </div>
 
+    <div class="summary-line" id="gift-line" style="display:none"><!-- cg-giftcode -->
+      <span class="summary-line-label">Gift credit <span id="gift-line-code" style="opacity:0.6"></span></span>
+      <span class="summary-line-value" id="gift-line-value"></span>
+    </div>
+
     <div class="summary-total">
       <span class="summary-total-label">Total</span>
       <span class="summary-total-value" id="summary-total">—</span>
@@ -539,6 +544,19 @@
         </div>
       </div>
 
+      <!-- Gift credit code -->
+      <div id="gift-code-section">
+        <div class="form-section-title" style="margin-top:2rem">Gift Credit</div>
+        <div class="form-group">
+          <label for="gift-code">Have a gift credit code?</label>
+          <div style="display:flex;gap:0.5rem">
+            <input type="text" id="gift-code" placeholder="NCS-XXXX-XXXX" autocomplete="off" style="flex:1;text-transform:uppercase;letter-spacing:0.08em">
+            <button type="button" id="gift-apply" style="font-family:'Jost',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;padding:0 1.3rem;border:1px solid #1B2A4A;background:#fff;color:#1B2A4A;cursor:pointer">Apply</button>
+          </div>
+          <div id="gift-msg" style="font-family:'Jost',sans-serif;font-size:0.82rem;line-height:1.6;margin-top:0.55rem;color:#1B2A4A"></div>
+        </div>
+      </div>
+
       <!-- Payment -->
       <div class="form-section-title" style="margin-top:2rem">Payment</div>
 
@@ -598,6 +616,31 @@
 
   let qty = 1;
   let clientSecret = '';
+
+  // cg-giftcode: a gift credit code applied at checkout
+  let giftCode = '', giftCredit = 0, giftCovered = false, giftBalance = 0;
+
+  // cg-gift: gift credits in the cart
+  const gifts = cartItems.filter(function(i){ return i && i.gift; }).map(function(i){ return Object.assign({ amount: i.price }, i.gift); });
+  const giftOnly = gifts.length > 0 && gifts.length === cartItems.length;
+  const needsShipping = !giftOnly || gifts.some(function(g){ return g.delivery === 'card'; });
+  if (!needsShipping) {
+    var titles = Array.prototype.slice.call(document.querySelectorAll('.form-section-title'));
+    var shipTitle = titles.find(function(t){ return /Shipping/i.test(t.textContent); });
+    var payTitle = titles.find(function(t){ return /Payment/i.test(t.textContent); });
+    for (var el = shipTitle; el && el !== payTitle; el = el.nextElementSibling) {
+      el.style.display = 'none';
+      el.querySelectorAll('input,select').forEach(function(f){ f.required = false; });
+    }
+  }
+  if (gifts.length) {
+    var ex = document.getElementById('express-checkout'); if (ex) ex.style.display = 'none';
+    var exd = document.getElementById('express-checkout-divider'); if (exd) exd.style.display = 'none';
+    var note = document.querySelector('.summary-product-note');
+    if (note && giftOnly) note.innerHTML = needsShipping
+      ? 'A printed gift card, mailed within 1&ndash;3 business days<br>The PDF certificate is emailed right after purchase'
+      : 'Your gift credit certificate is emailed as a PDF right after purchase';
+  }
   let stripeInstance, cardElement;
 
   const fmt = (n) => '$' + n.toLocaleString('en-US', {minimumFractionDigits:0, maximumFractionDigits:2});
@@ -610,7 +653,7 @@
   function updateTotals() {
     try { localStorage.setItem('ncs_last_order', JSON.stringify({value:cartTotal(),items:cartItems.map(function(i){return {item_id:i.id,item_name:i.name,price:i.price,quantity:(isCart?i.qty:qty)};})})); } catch(e) {}
     document.getElementById('summary-subtotal').textContent = fmt(cartTotal());
-    document.getElementById('summary-total').textContent = fmt(cartTotal());
+    document.getElementById('summary-total').textContent = fmt(Math.max(0, cartTotal() - (typeof giftCredit === 'number' ? giftCredit : 0)));
     if (!isCart) {
       document.getElementById('qty-display').textContent = qty;
     }
@@ -662,10 +705,23 @@
         body: JSON.stringify({
           productId: isCart ? 'cart' : (cartItems[0]?.id || ''),
           productName: name,
-          price: total
+          price: total,
+          gifts: gifts,
+          giftOnly: giftOnly,
+          giftCode: giftCode
         })
       });
       const data = await res.json().catch(function() { return {}; });
+      if (giftCode && !res.ok) {
+        giftCode = ''; giftCredit = 0; giftCovered = false;
+        showGift(data.error || 'That gift credit code could not be used.', true);
+        return initPaymentIntent();
+      }
+      giftCredit = data.credit || 0;
+      giftCovered = !!data.covered;
+      showPaymentMode();
+      updateTotals();
+      if (giftCovered) return;
       if (!res.ok || !data.clientSecret) throw new Error(data.error || 'Unable to start checkout. Please try again.');
 
       clientSecret = data.clientSecret;
@@ -727,6 +783,56 @@
     }
   }
 
+  function showGift(text, isError) {
+    var m = document.getElementById('gift-msg');
+    m.style.color = isError ? '#b3261e' : '#1B2A4A';
+    m.innerHTML = text;
+  }
+  function showPaymentMode() {
+    var line = document.getElementById('gift-line');
+    line.style.display = giftCredit > 0 ? 'flex' : 'none';
+    document.getElementById('gift-line-code').textContent = giftCode ? '(' + giftCode + ')' : '';
+    document.getElementById('gift-line-value').textContent = '\u2212' + fmt(giftCredit);
+    var card = document.getElementById('card-element');
+    var cardGroup = card ? card.closest('.form-group') : null;
+    if (cardGroup) cardGroup.style.display = giftCovered ? 'none' : '';
+    ['express-checkout', 'express-checkout-divider'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && (giftCode || gifts.length)) el.style.display = 'none';
+    });
+    var btn = document.getElementById('submit-btn');
+    btn.lastChild.textContent = giftCovered ? ' Place Order' : ' Complete Order';
+    if (giftCode && giftCredit > 0) {
+      var left = Math.max(0, giftBalance - giftCredit);
+      showGift('Gift credit applied: ' + fmt(giftCredit) + (giftCovered ? ', which covers your whole order.' : '.') +
+        (left > 0 ? ' ' + fmt(left) + ' will stay on your code for next time.' : '') +
+        ' <a href="#" id="gift-remove" style="color:#B8962E;margin-left:0.3rem">Remove</a>', false);
+      var rm = document.getElementById('gift-remove');
+      if (rm) rm.addEventListener('click', async function (e) {
+        e.preventDefault(); giftCode = ''; giftCredit = 0; giftCovered = false;
+        document.getElementById('gift-code').value = ''; showGift('', false);
+        await initPaymentIntent();
+      });
+    } else if (giftCode && giftCredit <= 0) {
+      showGift('Gift credits can be used toward jewelry, but not toward a new gift credit.', true);
+    }
+  }
+  if (giftOnly) { var gcs = document.getElementById('gift-code-section'); if (gcs) gcs.style.display = 'none'; }
+  document.getElementById('gift-apply').addEventListener('click', async function () {
+    var b = this, code = document.getElementById('gift-code').value.trim();
+    if (!code) { showGift('Please enter your code.', true); return; }
+    b.disabled = true; showGift('Checking your code\u2026', false);
+    try {
+      var r = await fetch('/api/gift-check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) });
+      var d = await r.json().catch(function () { return {}; });
+      if (!d.ok) { showGift(d.error || 'That code could not be found.', true); return; }
+      giftCode = d.code; giftBalance = d.balance;
+      document.getElementById('gift-code').value = d.code;
+      await initPaymentIntent();
+    } catch (err) { showGift('Something went wrong. Please try again.', true); }
+    finally { b.disabled = false; }
+  });
+
   // Initialize
   await initPaymentIntent();
 
@@ -753,7 +859,23 @@
       country: document.getElementById('country').value,
     };
 
-    const { error } = await stripeInstance.confirmCardPayment(clientSecret, {
+    if (giftCovered) {
+      try {
+        const r = await fetch('/api/gift-redeem-full', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+          giftCode: giftCode, price: cartTotal().toFixed(2), gifts: gifts,
+          productName: isCart ? cartItems.map(function(i){ return i.name + ' x' + i.qty; }).join(', ') : (cartItems[0]?.name || 'Fine Jewelry'),
+          customer: { email: email, firstName: firstName, lastName: lastName, phone: document.getElementById('phone').value, address: addr }
+        }) });
+        const d = await r.json().catch(function () { return {}; });
+        overlay.classList.remove('active');
+        if (d.ok) { window.location.href = '/pages/checkout-success.html'; return; }
+        msg.textContent = d.error || 'Something went wrong. Please try again.'; btn.disabled = false; return;
+      } catch (err) {
+        overlay.classList.remove('active'); msg.textContent = 'Something went wrong. Please try again.'; btn.disabled = false; return;
+      }
+    }
+
+    const payOpts = needsShipping ? {
       payment_method: {
         card: cardElement,
         billing_details: { name: firstName + ' ' + lastName, email, address: addr }
@@ -764,7 +886,11 @@
         phone: document.getElementById('phone').value,
         address: addr
       }
-    });
+    } : {
+      payment_method: { card: cardElement, billing_details: { name: firstName + ' ' + lastName, email } },
+      receipt_email: email
+    };
+    const { error } = await stripeInstance.confirmCardPayment(clientSecret, payOpts);
 
     overlay.classList.remove('active');
 
