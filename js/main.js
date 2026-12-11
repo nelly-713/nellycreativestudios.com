@@ -1,3 +1,19 @@
+// cg-guard: forms sent from this site carry a token, so the server can ignore bots that post directly
+(function () {
+  var t0 = Date.now(), f = window.fetch;
+  if (!f) return;
+  window.fetch = function (u, o) {
+    try {
+      if (typeof u === 'string' && /\/api\/(send-contact|send-hint|subscribe)$/.test(u) && o && typeof o.body === 'string') {
+        var b = JSON.parse(o.body);
+        b._t = t0; b._k = (t0 * 7 + 1301).toString(36);
+        o = Object.assign({}, o, { body: JSON.stringify(b) });
+      }
+    } catch (e) {}
+    return f.call(this, u, o);
+  };
+})();
+
 // ── SHARED SITE JS ──
 
 // Toast notifications — called across the site (hint sent, message received, etc.)

@@ -1,3 +1,5 @@
+import { checkSpam, quietSuccess } from '../_lib/spam-guard.js';
+
 export async function onRequestPost(context) {
   const RESEND_API_KEY = context.env.RESEND_API_KEY;
   const FROM_EMAIL = context.env.FROM_EMAIL || 'nelly@nellycreativestudios.com';
@@ -5,6 +7,8 @@ export async function onRequestPost(context) {
 
   try {
     const data = await context.request.json();
+    // cg-guard: spam protection. A hint emails someone else, so anything doubtful is not sent.
+    if (checkSpam(data, context.request, ['recipient-name', 'message']).verdict !== 'ok') return quietSuccess();
     // cg-hint-safe: show typed text as plain text, and only ever link to this site
     const esc = (v) => String(v).replace(/[&<>"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     const clip = (v, n) => String(v || '').slice(0, n);

@@ -1,3 +1,5 @@
+import { checkSpam, quietSuccess } from '../_lib/spam-guard.js';
+
 export async function onRequestPost(context) {
   const RESEND_API_KEY = context.env.RESEND_API_KEY;
   const FROM_EMAIL = context.env.FROM_EMAIL || 'nelly@nellycreativestudios.com';
@@ -6,10 +8,8 @@ export async function onRequestPost(context) {
   try {
     const data = await context.request.json();
 
-    // Honeypot check — if bot-field has a value, it's a bot; report success without sending
-    if (data['bot-field']) {
-      return new Response(JSON.stringify({success:true}), {status:200, headers:{'Content-Type':'application/json'}});
-    }
+    // cg-guard: spam protection (honeypot, sent from the website, website token, timing)
+    if (checkSpam(data, context.request, []).verdict === 'drop') return quietSuccess();
 
     const email = (data.email || '').trim();
     if (!email) return new Response('Missing email', {status:400});
