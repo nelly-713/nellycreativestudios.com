@@ -308,6 +308,10 @@
     }
     .payment-tab svg { width: 16px; height: 16px; }
 
+    /* cg-pickup */
+    .pickup-opt { display:block; font-family:'Jost',sans-serif; font-size:0.92rem; color:#1B2A4A; margin:0.6rem 0; cursor:pointer; }
+    .pickup-opt input { margin-right:0.5rem; accent-color:#1B2A4A; }
+    .pickup-opt span { display:block; font-size:0.8rem; color:#6b6b6b; margin:0.2rem 0 0 1.6rem; }
     #express-checkout { margin-bottom: 1.5rem; }
     #express-checkout-divider {
       display: flex;
@@ -496,6 +500,13 @@
         <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000">
       </div>
 
+      <!-- cg-pickup -->
+      <div id="delivery-choice">
+        <div class="form-section-title" style="margin-top:2rem">Delivery</div>
+        <label class="pickup-opt"><input type="radio" name="delivery" value="ship" checked> Ship to me</label>
+        <label class="pickup-opt"><input type="radio" name="delivery" value="pickup"> Pick up at our Manhattan studio<span>We will call you to arrange a time. Please include your phone number.</span></label>
+      </div>
+
       <!-- Shipping -->
       <div class="form-section-title" style="margin-top:2rem">Shipping Address</div>
       <div class="form-group">
@@ -633,6 +644,33 @@
       el.querySelectorAll('input,select').forEach(function(f){ f.required = false; });
     }
   }
+  // cg-pickup: studio pickup hides the address fields
+  (function () {
+    var box = document.getElementById('delivery-choice');
+    if (!box) return;
+    if (!needsShipping) { box.style.display = 'none'; return; }
+    var titles = Array.prototype.slice.call(document.querySelectorAll('.form-section-title'));
+    var shipTitle = titles.find(function(t){ return /Shipping/i.test(t.textContent); });
+    var stop = document.getElementById('gift-code-section');
+    var payTitle = titles.find(function(t){ return /Payment/i.test(t.textContent); });
+    function apply() {
+      var pick = !!box.querySelector('input[value="pickup"]:checked');
+      for (var el = shipTitle; el && el !== stop && el !== payTitle; el = el.nextElementSibling) {
+        if (el.contains(stop)) break;
+        el.style.display = pick ? 'none' : '';
+        el.querySelectorAll('input,select').forEach(function(f){
+          if (pick) { if (f.required) { f.dataset.req = '1'; f.required = false; } }
+          else if (f.dataset.req) { f.required = true; }
+        });
+      }
+      var ph = document.getElementById('phone'); if (ph) ph.required = pick;
+      if (!gifts.length) {
+        var ex = document.getElementById('express-checkout'); if (ex) ex.style.display = pick ? 'none' : '';
+        var exd = document.getElementById('express-checkout-divider'); if (exd) exd.style.display = pick ? 'none' : '';
+      }
+    }
+    box.querySelectorAll('input').forEach(function(r){ r.addEventListener('change', apply); });
+  })();
   if (gifts.length) {
     var ex = document.getElementById('express-checkout'); if (ex) ex.style.display = 'none';
     var exd = document.getElementById('express-checkout-divider'); if (exd) exd.style.display = 'none';
@@ -858,6 +896,12 @@
       postal_code: document.getElementById('zip').value,
       country: document.getElementById('country').value,
     };
+    // cg-pickup
+    const pickup = !!document.querySelector('#delivery-choice input[value="pickup"]:checked') && needsShipping;
+    if (pickup) {
+      addr.line1 = 'STUDIO PICKUP (call to arrange a time)'; addr.line2 = '';
+      addr.city = 'New York'; addr.state = 'NY'; addr.country = 'US'; delete addr.postal_code;
+    }
 
     if (giftCovered) {
       try {
@@ -890,6 +934,7 @@
       payment_method: { card: cardElement, billing_details: { name: firstName + ' ' + lastName, email } },
       receipt_email: email
     };
+    if (pickup) delete payOpts.payment_method.billing_details.address;
     const { error } = await stripeInstance.confirmCardPayment(clientSecret, payOpts);
 
     overlay.classList.remove('active');
