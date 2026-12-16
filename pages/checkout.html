@@ -806,7 +806,8 @@
         mode: 'payment', amount: Math.round(cartTotal() * 100), currency: 'usd'
       });
       const expressCheckout = expressElements.create('expressCheckout', {
-        buttonType: { applePay: 'buy', googlePay: 'buy' }
+        buttonType: { applePay: 'buy', googlePay: 'buy' },
+        paymentMethods: { applePay: 'always', googlePay: 'always' } // cg-wallets
       });
       expressCheckout.mount('#express-checkout');
       expressCheckout.on('confirm', async () => {
