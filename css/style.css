@@ -1866,3 +1866,8 @@ input:focus {
 /* cg-cardfit: per-photo scale on shop cards */
 .product-img img{transform:scale(var(--fit,1))}
 .product-card:hover .product-img img{transform:scale(calc(var(--fit,1) * 1.07))}
+/* cg-logo-orig: original wordmark in the header */
+.nav-logo-img{height:26px;width:auto;max-width:60vw;object-fit:contain}
+@media (max-width:600px){.nav-logo-img{height:20px}}
+.nav--dark:not(.nav--scrolled) .nav-logo::after{content:none}
+.nav--dark:not(.nav--scrolled) .nav-logo-img.white{display:block}
