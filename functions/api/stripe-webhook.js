@@ -23,6 +23,34 @@ export async function onRequestPost(context) {
 
     const event = JSON.parse(rawBody);
 
+    // cg-ach: bank (ACH) payments start as "processing" and clear in about 4 business days
+    if (event.type === 'payment_intent.processing' || event.type === 'payment_intent.payment_failed') {
+      const pi = event.data.object;
+      const isBank = event.type === 'payment_intent.processing'
+        ? (pi.metadata?.pay_by_bank === '1' || (pi.payment_method_types || []).join() === 'us_bank_account')
+        : pi.last_payment_error?.payment_method?.type === 'us_bank_account';
+      if (isBank && RESEND_API_KEY) {
+        const amount = (pi.amount / 100).toFixed(2);
+        const productName = pi.metadata?.productName || 'Fine Jewelry';
+        const customerEmail = pi.receipt_email || '';
+        const customerName = pi.shipping?.name || 'there';
+        const a = pi.shipping?.address;
+        const shippingLines = a ? [a.line1, a.line2, a.city, a.state, a.postal_code, a.country].filter(Boolean).join(', ') : '';
+        const send = (to, subject, text) => fetch('https://api.resend.com/emails', {
+          method: 'POST', headers: { 'Authorization': 'Bearer ' + RESEND_API_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: `Nelly Creative Studios <${FROM_EMAIL}>`, to: [to], reply_to: to === FROM_EMAIL ? (customerEmail || FROM_EMAIL) : FROM_EMAIL, subject, text }) });
+        if (event.type === 'payment_intent.processing') {
+          await send(FROM_EMAIL, `Bank payment pending: ${productName} — $${amount} (DO NOT SHIP YET)`,
+            `A customer chose Pay by Bank (ACH).\n\nItem: ${productName}\nAmount: $${amount}\nCustomer: ${customerName}\nEmail: ${customerEmail || 'n/a'}\nShipping: ${shippingLines || 'n/a'}\n\nThe payment is processing and usually clears in about 4 business days. Do not ship or hand over the piece until you receive the usual "New order" email, which means the payment succeeded.\n\nPayment Intent ID: ${pi.id}`);
+          if (customerEmail) await send(customerEmail, 'Order received, bank payment processing — Nelly Creative Studios',
+            `Hi ${customerName},\n\nThank you for your order of ${productName} ($${amount}). Your bank payment is processing and usually takes about 4 business days to clear. We will email you as soon as it does, and your piece ships once payment is complete.\n\nNelly Creative Studios`);
+        } else {
+          await send(FROM_EMAIL, `Bank payment FAILED: ${productName} — $${amount}`,
+            `A Pay by Bank (ACH) payment failed${pi.last_payment_error?.message ? ': ' + pi.last_payment_error.message : ''}.\n\nItem: ${productName}\nCustomer: ${customerName}\nEmail: ${customerEmail || 'n/a'}\n\nDo not ship. You may want to contact the customer about paying another way.\n\nPayment Intent ID: ${pi.id}`);
+        }
+      }
+    }
+
     if (event.type === 'payment_intent.succeeded') {
       const pi = event.data.object;
       const amount = (pi.amount / 100).toFixed(2);

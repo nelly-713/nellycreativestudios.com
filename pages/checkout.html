@@ -354,6 +354,13 @@
     }
     .submit-btn:hover { background: var(--gold-d); }
     .submit-btn:disabled { background: var(--ash); cursor: not-allowed; }
+    /* cg-ach */
+    #ach-block { display:none; margin-top:1.6rem; }
+    #ach-block .ach-divider { display:flex; align-items:center; gap:0.8rem; font-family:'Jost',sans-serif; font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase; color:#6b6b6b; margin-bottom:1rem; }
+    #ach-block .ach-divider::before, #ach-block .ach-divider::after { content:''; flex:1; height:1px; background:rgba(27,42,74,0.15); }
+    #ach-btn { width:100%; padding:1rem; background:transparent; color:var(--navy); border:1px solid var(--navy); font-family:'Jost',sans-serif; font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; cursor:pointer; }
+    #ach-btn:hover { background:var(--navy); color:#fff; }
+    #ach-block .ach-note { font-family:'Jost',sans-serif; font-size:0.78rem; line-height:1.7; color:#6b6b6b; margin:0.8rem 0 0; }
 
     .form-note {
       font-size: 0.68rem;
@@ -588,6 +595,14 @@
         Complete Order
       </button>
 
+      <!-- cg-ach -->
+      <div id="ach-block">
+        <div class="ach-divider">Or pay by bank transfer</div>
+        <button type="submit" id="ach-btn" onclick="window.__payByBank=true">Pay by Bank (ACH)</button>
+        <p class="ach-note">For orders of $2,500 or more, from a US bank account. Connect your bank securely through Stripe. Bank payments take about 4 business days to clear, and your piece ships once payment is complete.</p>
+        <p class="ach-note">By clicking Pay by Bank, you authorize Nelly Creative Studios to debit the bank account you select for the amount of this order, and, if necessary, to make a one-time credit to correct an error. This authorization applies to this payment only.</p>
+      </div>
+
       <p class="form-note">
         Your payment is encrypted and secured by Stripe.<br>
         By completing your order you agree to our <a href="/pages/faq" style="color:var(--navy);border-bottom:1px solid rgba(27,42,74,0.3)">terms &amp; conditions</a>.
@@ -769,6 +784,7 @@
         await mountCardElement();
         await mountExpressCheckout(data);
       }
+      achToggle(); // cg-ach
     } catch(err) {
       console.error('Payment init error:', err);
       document.getElementById('payment-message').textContent = 'Error: ' + err.message + '. Please email nelly@nellycreativestudios.com';
@@ -827,6 +843,13 @@
     m.style.color = isError ? '#b3261e' : '#1B2A4A';
     m.innerHTML = text;
   }
+  // cg-ach: show Pay by Bank for larger orders
+  function achToggle() {
+    var b = document.getElementById('ach-block');
+    if (!b) return;
+    var due = cartTotal() - (typeof giftCredit === 'number' ? giftCredit : 0);
+    b.style.display = (clientSecret && !giftCovered && due >= 2500) ? 'block' : 'none';
+  }
   function showPaymentMode() {
     var line = document.getElementById('gift-line');
     line.style.display = giftCredit > 0 ? 'flex' : 'none';
@@ -835,6 +858,7 @@
     var card = document.getElementById('card-element');
     var cardGroup = card ? card.closest('.form-group') : null;
     if (cardGroup) cardGroup.style.display = giftCovered ? 'none' : '';
+    achToggle(); // cg-ach
     ['express-checkout', 'express-checkout-divider'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el && (giftCode || gifts.length)) el.style.display = 'none';
@@ -936,6 +960,35 @@
       receipt_email: email
     };
     if (pickup) delete payOpts.payment_method.billing_details.address;
+    // cg-ach: pay by bank
+    if (window.__payByBank) {
+      window.__payByBank = false;
+      try {
+        await fetch('/api/ach-details', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ clientSecret: clientSecret, receipt_email: email, shipping: payOpts.shipping || null }) });
+        overlay.classList.remove('active');
+        const r1 = await stripeInstance.collectBankAccountForPayment({ clientSecret: clientSecret, params: {
+          payment_method_type: 'us_bank_account',
+          payment_method_data: { billing_details: { name: firstName + ' ' + lastName, email: email } } } });
+        if (r1.error) { msg.textContent = r1.error.message; btn.disabled = false; return; }
+        if (r1.paymentIntent.status === 'requires_payment_method') {
+          msg.textContent = 'The bank connection was closed before finishing. You can try again, or pay by card.';
+          btn.disabled = false; return;
+        }
+        if (r1.paymentIntent.status === 'requires_confirmation') {
+          overlay.classList.add('active');
+          const r2 = await stripeInstance.confirmUsBankAccountPayment(clientSecret);
+          overlay.classList.remove('active');
+          if (r2.error) { msg.textContent = r2.error.message; btn.disabled = false; return; }
+        }
+        window.location.href = '/pages/checkout-success.html?ach=1';
+        return;
+      } catch (err) {
+        overlay.classList.remove('active');
+        msg.textContent = 'Something went wrong with the bank payment. Please try again, or pay by card.';
+        btn.disabled = false; return;
+      }
+    }
     const { error } = await stripeInstance.confirmCardPayment(clientSecret, payOpts);
 
     overlay.classList.remove('active');

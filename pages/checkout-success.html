@@ -81,5 +81,15 @@ try {
 // Clear cart on successful checkout
 localStorage.removeItem('ncs_cart');
 </script>
+<script>/* cg-ach */
+(function () {
+  if (!/[?&]ach=1/.test(location.search)) return;
+  var l = document.querySelector('.success-label'); if (l) l.textContent = 'Order Received';
+  var t = document.querySelector('.success-text');
+  if (t) { var p = document.createElement('p'); p.className = 'success-text';
+    p.innerHTML = '<strong>Your bank payment is processing.</strong> Bank transfers take about 4 business days to clear. We will email you as soon as it does, and your piece ships once payment is complete.';
+    t.parentNode.insertBefore(p, t); }
+})();
+</script>
 </body>
 </html>
