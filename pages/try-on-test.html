@@ -77,12 +77,15 @@ function draw(r){
  var faces=r.multiFaceLandmarks||[];
  if(!faces.length){ctx.restore(); if(source==='photo'){msg.style.display='flex';msg.textContent='No face found in that photo. Try one facing the camera, with your ears visible.';} return;}
  msg.style.display='none';
- var lm=faces[0], A=P(lm,234), B=P(lm,454), nose=P(lm,1), e1=P(lm,33), e2=P(lm,263);
- var faceW=Math.hypot(B.x-A.x,B.y-A.y), pxmm=faceW/135, roll=Math.atan2(e2.y-e1.y,e2.x-e1.x);
+ var lm=faces[0], W=c.width, H=c.height;
+ function V(k){return {x:lm[k].x*W,y:lm[k].y*H,z:(lm[k].z||0)*W};}
+ var A=P(lm,234), B=P(lm,454), nose=P(lm,1), base=P(lm,2), top=P(lm,10), chin=P(lm,152);
+ var a3=V(234), b3=V(454), faceW=Math.hypot(b3.x-a3.x,b3.y-a3.y,b3.z-a3.z), pxmm=faceW/135;
+ var dl=Math.hypot(chin.x-top.x,chin.y-top.y)||1, dx=(chin.x-top.x)/dl, dy=(chin.y-top.y)/dl;
+ var roll=Math.atan2(-dx,dy), ux=dy, uy=-dx;
  var yaw=(nose.x-A.x)/((B.x-A.x)||1);
- var sideA=lerp(A,P(lm,132),0.55), sideB=lerp(B,P(lm,361),0.55);
- var out=0.035*faceW, ux=Math.cos(roll), uy=Math.sin(roll);
- sideA={x:sideA.x-ux*out,y:sideA.y-uy*out}; sideB={x:sideB.x+ux*out,y:sideB.y+uy*out};
+ function lobe(E,sgn){var t=(base.x-E.x)*dx+(base.y-E.y)*dy, out=2.5*pxmm*sgn; return {x:E.x+dx*t+ux*out, y:E.y+dy*t+uy*out};}
+ var sideA=lobe(A,-1), sideB=lobe(B,1);
  var set=imgs[current.key];
  if(yaw>0.3) put(set.L,sideA,roll,pxmm);
  if(yaw<0.7) put(set.R,sideB,roll,pxmm);
