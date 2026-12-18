@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Virtual Try-On (test) | Nelly Creative Studios</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1D1449;--gold:#B8962E;--ivory:#FAF8F3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:'Jost',sans-serif}
+header{padding:1.2rem 1.5rem;text-align:center;border-bottom:1px solid rgba(29,20,73,.12)}
+header img{height:24px}
+main{max-width:980px;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-family:'Bodoni Moda',serif;font-weight:400;font-size:2rem;text-align:center;margin:.4rem 0 .3rem}
+.sub{text-align:center;color:#5b5670;font-size:.95rem;margin:0 0 1.4rem}
+.stage{position:relative;background:#1b1830;border-radius:4px;overflow:hidden;aspect-ratio:4/3;max-width:720px;margin:0 auto}
+canvas{width:100%;height:100%;display:block}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#EDE6D3;padding:2rem;font-size:1rem;line-height:1.6}
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin:1rem 0}
+button,.btn{font-family:'Jost',sans-serif;font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;padding:.85rem 1.3rem;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;min-height:44px}
+button.primary{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.8rem;max-width:720px;margin:1.2rem auto 0}
+.piece{background:#fff;border:1px solid rgba(29,20,73,.12);padding:.8rem;text-align:center;cursor:pointer;font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+.piece img{height:90px;object-fit:contain}
+.piece span{display:block;font-size:.85rem;margin-top:.4rem}
+.piece[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.note{text-align:center;font-size:.8rem;color:#5b5670;margin-top:1.4rem;line-height:1.7}
+.view{text-align:center;margin-top:.8rem}
+.view a{color:var(--ink)}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header><a href="../index.html"><img src="../logo.webp" alt="Nelly Creative Studios"></a></header>
+<main>
+<h1>Virtual Try-On</h1>
+<p class="sub">See our earrings on you, shown at their true size. Test version.</p>
+<div class="stage"><canvas id="c" width="960" height="720"></canvas><div class="msg" id="msg">Choose a pair below, then start your camera or upload a photo of yourself facing the camera.</div></div>
+<div class="controls">
+<button class="primary" id="cam">Start Camera</button>
+<label class="btn" for="file">Upload a Photo</label><input type="file" id="file" accept="image/*">
+<button id="snap" disabled>Save Picture</button>
+</div>
+<div class="pieces" id="pieces"></div>
+<p class="view" id="view"></p>
+<p class="note">Your camera and photos stay on your device: nothing is uploaded or saved by us.<br>For the best result, face the camera in good light with your hair behind your ears.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js" crossorigin="anonymous"></script>
+<script>
+(function(){
+var PIECES=[{"key": "sweetheart", "name": "Sweet Morning Glow", "height_mm": 23, "L": "../images/tryon/sweetheart-L.webp", "R": "../images/tryon/sweetheart-R.webp", "anchor": "top", "url": "products/sweet-morning-glow-aquamarine-gold-drop-earrings.html"}, {"key": "starry", "name": "Starry Night", "height_mm": 50, "L": "../images/tryon/starry-L.webp", "R": "../images/tryon/starry-R.webp", "anchor": "top", "url": "products/starry-night-kazakhstan-turquoise-gold-tassel-diamond-huggies.html"}, {"key": "daynight", "name": "Day and Night", "height_mm": 28, "L": "../images/tryon/daynight-L.webp", "R": "../images/tryon/daynight-R.webp", "anchor": "top", "url": "products/day-and-night-kazakhstan-turquoise-diamond-mexican-leopard-opal-drop-earrings.html"}, {"key": "poppy", "name": "Twinkle Twinkle Poppy", "height_mm": 14, "L": "../images/tryon/poppy-L.webp", "R": "../images/tryon/poppy-R.webp", "anchor": "center", "url": "products/twinkle-twinkle-little-star-gold-poppy-old-mine-diamond-earrings.html"}, {"key": "moonstone", "name": "Moonstone Drops", "height_mm": 21, "L": "../images/tryon/moonstone-L.webp", "R": "../images/tryon/moonstone-R.webp", "anchor": "top", "url": "products/moonstone-gold-drop-earrings.html"}];
+var c=document.getElementById('c'),ctx=c.getContext('2d'),msg=document.getElementById('msg');
+var current=PIECES[0],imgs={},video=null,stream=null,source=null,mirrored=false,busy=false,last=null,running=false;
+PIECES.forEach(function(p){imgs[p.key]={L:new Image(),R:new Image()};imgs[p.key].L.src=p.L;imgs[p.key].R.src=p.R;});
+var list=document.getElementById('pieces');
+PIECES.forEach(function(p){var b=document.createElement('button');b.className='piece';b.type='button';b.setAttribute('aria-pressed',p===current?'true':'false');
+ var im=document.createElement('img');im.src=p.L;im.alt='';var s=document.createElement('span');s.textContent=p.name;b.appendChild(im);b.appendChild(s);
+ b.onclick=function(){current=p;Array.prototype.forEach.call(list.children,function(x){x.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');showLink();if(source==='photo'&&last)draw(last);};list.appendChild(b);});
+function showLink(){var v=document.getElementById('view');v.innerHTML='';var a=document.createElement('a');a.href=current.url;a.textContent='View the '+current.name+' earrings';v.appendChild(a);}
+showLink();
+if(typeof FaceMesh==='undefined'){msg.textContent='The try-on could not load. Please check your connection and reload the page.';return;}
+var fm=new FaceMesh({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/'+f;}});
+fm.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
+fm.onResults(function(r){last=r;draw(r);busy=false;});
+function P(lm,i){return {x:lm[i].x*c.width,y:lm[i].y*c.height};}
+function lerp(a,b,t){return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+function draw(r){
+ var im=r.image; c.width=im.videoWidth||im.naturalWidth||im.width; c.height=im.videoHeight||im.naturalHeight||im.height;
+ ctx.save(); if(mirrored){ctx.translate(c.width,0);ctx.scale(-1,1);} ctx.drawImage(im,0,0,c.width,c.height);
+ var faces=r.multiFaceLandmarks||[];
+ if(!faces.length){ctx.restore(); if(source==='photo'){msg.style.display='flex';msg.textContent='No face found in that photo. Try one facing the camera, with your ears visible.';} return;}
+ msg.style.display='none';
+ var lm=faces[0], A=P(lm,234), B=P(lm,454), nose=P(lm,1), e1=P(lm,33), e2=P(lm,263);
+ var faceW=Math.hypot(B.x-A.x,B.y-A.y), pxmm=faceW/135, roll=Math.atan2(e2.y-e1.y,e2.x-e1.x);
+ var yaw=(nose.x-A.x)/((B.x-A.x)||1);
+ var sideA=lerp(A,P(lm,132),0.55), sideB=lerp(B,P(lm,361),0.55);
+ var out=0.035*faceW, ux=Math.cos(roll), uy=Math.sin(roll);
+ sideA={x:sideA.x-ux*out,y:sideA.y-uy*out}; sideB={x:sideB.x+ux*out,y:sideB.y+uy*out};
+ var set=imgs[current.key];
+ if(yaw>0.3) put(set.L,sideA,roll,pxmm);
+ if(yaw<0.7) put(set.R,sideB,roll,pxmm);
+ ctx.restore();
+}
+function put(img,pt,roll,pxmm){
+ if(!img.complete||!img.naturalWidth)return;
+ var h=current.height_mm*pxmm, w=h*img.naturalWidth/img.naturalHeight;
+ ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(roll);
+ ctx.shadowColor='rgba(0,0,0,0.35)'; ctx.shadowBlur=h*0.06; ctx.shadowOffsetY=h*0.02;
+ if(current.anchor==='center') ctx.drawImage(img,-w/2,-h/2,w,h); else ctx.drawImage(img,-w/2,-h*0.02,w,h);
+ ctx.restore();
+}
+document.getElementById('cam').onclick=function(){
+ if(running){return;}
+ msg.textContent='Starting your camera…';
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false}).then(function(s){
+  stream=s; video=document.createElement('video'); video.playsInline=true; video.muted=true; video.srcObject=s; return video.play();
+ }).then(function(){source='camera';mirrored=true;running=true;document.getElementById('snap').disabled=false;msg.textContent='Finding your face…';loop();})
+ .catch(function(){msg.textContent='The camera could not be started. Allow camera access in your browser, or upload a photo instead.';});
+};
+function loop(){ if(source!=='camera')return; if(!busy&&video.readyState>=2){busy=true;fm.send({image:video}).catch(function(){busy=false;});} requestAnimationFrame(loop); }
+document.getElementById('file').onchange=function(e){
+ var f=e.target.files&&e.target.files[0]; if(!f)return;
+ if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;running=false;}
+ source='photo'; mirrored=false; var img=new Image(); img.onload=function(){msg.style.display='flex';msg.textContent='Placing the earrings…';fm.send({image:img}).then(function(){document.getElementById('snap').disabled=false;});};
+ img.src=URL.createObjectURL(f);
+};
+document.getElementById('snap').onclick=function(){var a=document.createElement('a');a.download='nelly-try-on.png';a.href=c.toDataURL('image/png');a.click();};
+})();
+</script>
+</body>
+</html>
