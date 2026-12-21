@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600;1,6..96,700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/style.css?v=20261217b">
+  <link rel="stylesheet" href="../../css/style.css?v=20261221a">
   <meta property="og:type" content="product">
   <meta property="og:title" content="Gold Dartmouth &quot;D&quot; Necklace | Nelly Creative Studios"D" Gold Medallion — Nelly Creative Studios">
   <meta property="og:description" content="The Dartmouth &quot;D&quot; in 22k gold, decorated by hand with ancient Greek granulation by a Dartmouth alumna. Made in our Manhattan studio.">
@@ -175,7 +175,7 @@
         <p class="pdp-label">ABOUT THE PIECE</p>
         <p class="pdp-desc">A beautiful and delicate D design featuring gold granulation. Inspired by the Dartmouth "D" letter often used by the Dartmouth Athletic department. This piece brings together modern technology and the ancient art of granulation</p>
         <p class="pdp-desc">This piece is also available at the Kyle Timothy Fine Art Gallery in Hanover, NH</p>
-        <p class="pdp-desc cg-kw">Gold granulation jewelry made by hand in Manhattan, with tiny spheres of gold fused onto the surface. Explore the <a href="../gold-granulation-jewelry.html">gold granulation jewelry collection</a>. A Dartmouth D necklace, a gift for Dartmouth alumni, students and families</p>
+        <p class="cg-explore">More to explore: <a href="../gold-granulation-jewelry.html">Gold Granulation</a></p>
         <p class="pdp-desc">Please note every piece is handcrafted and it is the nature of a carefully crafted piece to vary slightly</p>
         <p class="pdp-desc">This is an original design of Nelly and cannot be reproduced</p>
         <div class="pdp-details">
@@ -193,7 +193,6 @@
           data-item-image="../../images/new-gold-dartmouth-d-necklace.jpg"
           data-item-description="Handcrafted fine jewelry by Nelly Creative Studios, New York City">Add to Cart</button>
         <p class="pdp-cta-sub"><em>Ready to ship from our Manhattan studio.<br>Includes Sales Tax &amp; Complimentary Shipping.</em></p>
-        <p class="pdp-cta-sub cg-holiday-note"><em>Last day to order for the holidays: December 19.</em></p>
         <div class="pdp-trust">
           <div class="pdp-trust-item">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M5 12l5 5L20 7"/></svg>
@@ -350,5 +349,6 @@ function hintCopy(btn){var d=getHintMsg();navigator.clipboard.writeText(d.msg).t
 })();
 </script>
 <script>/* cg-lift */(function(){['hint-modal','img-lightbox'].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode!==document.body)document.body.appendChild(e);});})();</script>
+<script>/* cg-leads-clicks */document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')===0){gtag('event','email_click',{link_url:h});}else if(/consultation/i.test(a.textContent||'')){gtag('event','consultation_click',{page_path:location.pathname});}});</script>
 </body>
 </html>

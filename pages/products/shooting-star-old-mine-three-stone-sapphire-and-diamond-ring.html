@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600;1,6..96,700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/style.css?v=20261217b">
+  <link rel="stylesheet" href="../../css/style.css?v=20261221a">
   <meta property="og:type" content="product">
   <meta property="og:title" content="Shooting Star Old Mine Three Stone Sapphire and Diamond Ring">
   <meta property="og:description" content="Shooting Star Old Mine Three Stone Sapphire and Diamond Ring: 18 karat gold. Handmade in Manhattan from recycled metal. Complimentary shipping.">
@@ -180,7 +180,7 @@
         <p class="pdp-label">ABOUT THE PIECE</p>
         <p class="pdp-desc">Like a shooting star on a clear blue night sky, this piece brings you closer to the heavens. Sapphire and diamond: one of the sexiest gemstone combinations. Old mine diamonds on each side elevate this phenomenal sapphire. This piece will have everyone saying "wow," just like when you see a shooting star in the night sky</p>
         
-        <p class="pdp-desc cg-kw">Old mine cut diamond jewelry, newly handmade in Manhattan. Explore all <a href="../old-mine-cut-diamond-jewelry.html">old mine cut diamond jewelry</a>. Looking for a custom engagement ring in New York? This design can be adapted to your stone and setting. See <a href="../custom-engagement-rings.html">custom engagement rings</a> or <a href="../bespoke.html">start a bespoke commission</a></p>
+        <p class="cg-explore">More to explore: <a href="../old-mine-cut-diamond-jewelry.html">Old Mine Cut Diamonds</a> · <a href="../custom-engagement-rings.html">Custom Engagement Rings</a> · <a href="../bespoke.html">Bespoke Commissions</a></p>
         
         <p class="pdp-desc">This is an original design of Nelly and cannot be reproduced</p>
         
@@ -243,7 +243,6 @@
           data-item-image="../../images/celestial-garden-shooting-star-old-mine-three-stone-sapphire-and-diamond-ring.jpg"
           data-item-description="Handcrafted fine jewelry by Nelly Creative Studios, New York City">Add to Cart</button>
         <p class="pdp-cta-sub"><em>Ready to ship from our Manhattan studio.<br>Includes Sales Tax &amp; Complimentary Shipping.</em></p>
-        <p class="pdp-cta-sub cg-holiday-note"><em>Last day to order for the holidays: December 19.</em></p>
         <div class="pdp-trust">
           <div class="pdp-trust-item">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M5 12l5 5L20 7"/></svg>
@@ -405,5 +404,6 @@ function hintCopy(btn){var d=getHintMsg();navigator.clipboard.writeText(d.msg).t
 function updateRingSizeCG(sel){var b=document.querySelector('button[data-item-id]');if(b){b.setAttribute('data-item-custom1-name','Ring Size');b.setAttribute('data-item-custom1-options',sel.value);b.setAttribute('data-item-custom1-value',sel.value);}}
 </script>
 <script>/* cg-lift */(function(){['hint-modal','img-lightbox'].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode!==document.body)document.body.appendChild(e);});})();</script>
+<script>/* cg-leads-clicks */document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')===0){gtag('event','email_click',{link_url:h});}else if(/consultation/i.test(a.textContent||'')){gtag('event','consultation_click',{page_path:location.pathname});}});</script>
 </body>
 </html>

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600;1,6..96,700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/style.css?v=20261217b">
+  <link rel="stylesheet" href="../../css/style.css?v=20261221a">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -136,7 +136,7 @@
 
 
         <!-- DETAILS -->
-        <p class="pdp-desc cg-kw">Old mine cut diamond jewelry, newly handmade in Manhattan. Explore all <a href="../old-mine-cut-diamond-jewelry.html">old mine cut diamond jewelry</a></p>
+        <p class="cg-explore">More to explore: <a href="../old-mine-cut-diamond-jewelry.html">Old Mine Cut Diamonds</a></p>
         <p class="pdp-desc">This is an original design of Nelly and cannot be reproduced</p>
         <div class="pdp-details">
           <div class="section-eyebrow">Details<span class="section-rule"></span></div>
@@ -482,5 +482,6 @@ document.addEventListener('keydown', function(e) {
 })();
 </script>
 <script>/* cg-lift */(function(){['hint-modal','img-lightbox'].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode!==document.body)document.body.appendChild(e);});})();</script>
+<script>/* cg-leads-clicks */document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')===0){gtag('event','email_click',{link_url:h});}else if(/consultation/i.test(a.textContent||'')){gtag('event','consultation_click',{page_path:location.pathname});}});</script>
 </body>
 </html>

@@ -10,7 +10,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600;1,6..96,700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=20261217b">
+  <link rel="stylesheet" href="../css/style.css?v=20261221a">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Gift Credit | Nelly Creative Studios">
   <meta property="og:description" content="Give a Nelly Creative Studios gift credit in any amount, for any piece, ready to ship or bespoke. Sent as an emailed PDF certificate or a printed card. Fine jewelry, made by hand in Manhattan.">
@@ -114,7 +114,7 @@
           <label class="gc-radio"><input type="radio" name="gc-d" value="me" checked><span>Email the PDF certificate to me<small>Ready to forward or print, sent right after purchase</small></span></label>
           <label class="gc-radio"><input type="radio" name="gc-d" value="them"><span>Email it to the recipient<small>We send it to them right after purchase, with a copy for you</small></span></label>
           <div id="gc-email-row" style="display:none;margin:0 0 0.6rem"><input class="gc-input" id="gc-email" type="email" maxlength="120" placeholder="Recipient's email address"></div>
-          <label class="gc-radio"><input type="radio" name="gc-d" value="card"><span>Mail a printed card<small>Printed on card stock and mailed within 1&ndash;3 business days, plus a PDF copy for you. Enter the mailing address at checkout. For holiday delivery, order by December 19.</small></span></label>
+          <label class="gc-radio"><input type="radio" name="gc-d" value="card"><span>Mail a printed card<small>Printed on card stock and mailed within 1&ndash;3 business days, plus a PDF copy for you. Enter the mailing address at checkout.</small></span></label>
           <button type="submit" class="gc-btn" id="gc-add">Add Gift Credit to Cart</button>
           <div class="gc-err" id="gc-err" role="alert"></div>
           <p style="font-family:'Jost',sans-serif;font-size:0.78rem;letter-spacing:0.08em;color:var(--navy);margin-top:0.6rem" class="gc-notice">TERMS AND CONDITIONS ARE APPLIED TO GIFT CERTIFICATES/GIFT CARDS. <a href="#terms" style="color:var(--gold)">Read them below.</a></p>
@@ -214,5 +214,6 @@
 </footer>
 <script src="../js/main.js?v=20261210a" defer></script>
 <script src="../js/cart.js?v=20261201a" defer></script>
+<script>/* cg-leads-clicks */document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')===0){gtag('event','email_click',{link_url:h});}else if(/consultation/i.test(a.textContent||'')){gtag('event','consultation_click',{page_path:location.pathname});}});</script>
 </body>
 </html>

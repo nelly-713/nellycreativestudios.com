@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,500;1,6..96,600;1,6..96,700&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../css/style.css?v=20261217b">
+  <link rel="stylesheet" href="../../css/style.css?v=20261221a">
   <meta property="og:type" content="product">
   <meta property="og:title" content="Muskaan White Gold Oval Diamond Eternity Ring">
   <meta property="og:description" content="The Muskaan White Gold Oval Diamond Eternity Ring: 18 karat white gold featuring on average 27 natural white oval diamonds. Handmade in Manhattan.">
@@ -174,7 +174,7 @@
         <ul class="pdp-spec-list cg-stars"><li>2 by 3mm DEF color VVS1 or higher quality ~ 2 carat total weight</li><li>Dimensions: 3mm wide by 1.5mm thick, low profile, made for stacking</li></ul>
         <p class="pdp-label">ABOUT THE PIECE</p>
         <p class="pdp-desc">A classic and elegant oval diamond band set beautifully by hand designed to be worn alone or as a wedding band. There is nothing basic about this design. Made for layering and every day: wear it with a big rock or on its own</p>
-        <p class="pdp-desc cg-kw">An oval diamond eternity ring for weddings and anniversaries, handmade in New York City. See also <a href="../custom-engagement-rings.html">custom engagement rings</a></p>
+        <p class="cg-explore">More to explore: <a href="../custom-engagement-rings.html">Custom Engagement Rings</a></p>
         <p class="pdp-desc">This is an original design of Nelly and cannot be reproduced</p>
         <div class="pdp-details">
           <div class="section-eyebrow">Details<span class="section-rule"></span></div>
@@ -238,7 +238,6 @@
           data-item-image="../../images/white-gold-oval-eternity-ring-2.jpg"
           data-item-description="Handcrafted fine jewelry by Nelly Creative Studios, New York City">Add to Cart</button>
         <p class="pdp-cta-sub"><em>Every piece is made just for you. Allow 2–3 weeks for completion.<br>Includes Sales Tax &amp; Complimentary Shipping.</em></p>
-        <p class="pdp-cta-sub cg-holiday-note"><em>Last day to order for the holidays: December 5.</em></p>
         <div class="pdp-trust">
           <div class="pdp-trust-item">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5"><path d="M5 12l5 5L20 7"/></svg>
@@ -406,5 +405,6 @@ function updateRingSize(sel) {
 }
 </script>
 <script>/* cg-lift */(function(){['hint-modal','img-lightbox'].forEach(function(id){var e=document.getElementById(id);if(e&&e.parentNode!==document.body)document.body.appendChild(e);});})();</script>
+<script>/* cg-leads-clicks */document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a||typeof gtag!=='function')return;var h=a.getAttribute('href')||'';if(h.indexOf('mailto:')===0){gtag('event','email_click',{link_url:h});}else if(/consultation/i.test(a.textContent||'')){gtag('event','consultation_click',{page_path:location.pathname});}});</script>
 </body>
 </html>
