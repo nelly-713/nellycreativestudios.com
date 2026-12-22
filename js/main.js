@@ -187,7 +187,7 @@ document.querySelectorAll('.newsletter-form').forEach(form => {
     {name:'Necklaces', img:'/images/22k-gold-organic-gothic-cross-necklace.jpg', filter:'necklaces'},
     {name:'Bracelets', img:'/images/small-gold-diamond-links-bracelet.jpg', filter:'bracelets'},
     {name:'Rings', img:'/images/white-gold-oval-eternity-ring.jpg?v=20261221', filter:'rings'},
-    {name:'Brooches', img:'/images/champagne-gold-peony-flower-brooch.jpg', filter:'brooches'}
+    {name:'Brooches', img:'/images/champagne-gold-peony-flower-brooch.jpg?v=20261222', filter:'brooches'}
   ];
 
   var el = document.createElement('div');
