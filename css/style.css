@@ -1601,7 +1601,7 @@ input:focus {
 }
 .pdp-cta-sub {
   font-size: 0.8rem;
-  color: var(--ash);
+  color: #555555;
   margin-top: 0.8rem;
   line-height: 1.6;
 }

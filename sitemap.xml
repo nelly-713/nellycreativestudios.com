@@ -244,15 +244,6 @@
     <image:image><image:loc>https://nellycreativestudios.com/images/small-kazakhstan-turquoise-gold-toggle-bracelet.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://nellycreativestudios.com/pages/products/tear-drop-pearl-chain-silver-ring</loc>
-    <lastmod>2026-11-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image><image:loc>https://nellycreativestudios.com/images/tear-drop-pearl-chain-silver-ring-3.jpg</image:loc></image:image>
-    <image:image><image:loc>https://nellycreativestudios.com/images/tear-drop-pearl-chain-silver-ring-2.jpg</image:loc></image:image>
-    <image:image><image:loc>https://nellycreativestudios.com/images/tear-drop-pearl-chain-silver-ring.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://nellycreativestudios.com/pages/journal/5-steps-engagement-ring</loc>
     <lastmod>2026-10-26</lastmod>
     <changefreq>monthly</changefreq>
@@ -428,13 +419,6 @@
     <image:image><image:loc>https://nellycreativestudios.com/images/champagne-gold-peony-flower-brooch.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://nellycreativestudios.com/pages/products/classic-gold-hoops</loc>
-    <lastmod>2026-11-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image><image:loc>https://nellycreativestudios.com/images/new-classic-gold-hoops.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://nellycreativestudios.com/pages/products/classic-old-mine-cut-2ct-white-diamond-earrings</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -588,14 +572,6 @@
     <image:image><image:loc>https://nellycreativestudios.com/images/silver-aquamarine-ring.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://nellycreativestudios.com/pages/products/silver-link-earrings</loc>
-    <lastmod>2026-11-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <image:image><image:loc>https://nellycreativestudios.com/images/new-silver-link-earrings-2.jpg</image:loc></image:image>
-    <image:image><image:loc>https://nellycreativestudios.com/images/new-silver-link-earrings.jpg</image:loc></image:image>
-  </url>
-  <url>
     <loc>https://nellycreativestudios.com/pages/products/single-diamond-gold-link-necklace</loc>
     <lastmod>2026-11-05</lastmod>
     <changefreq>monthly</changefreq>
@@ -738,4 +714,10 @@
     <priority>0.7</priority>
   </url>
   <url><loc>https://nellycreativestudios.com/pages/journal/why-go-custom.html</loc><lastmod>2026-12-22</lastmod><priority>0.7</priority><changefreq>monthly</changefreq></url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/products/paraiba-tourmaline-diamond-platinum-huggies</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

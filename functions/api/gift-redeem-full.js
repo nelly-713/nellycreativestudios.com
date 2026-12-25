@@ -1,12 +1,15 @@
 // Checkout: an order fully paid by a gift credit (no card payment). Takes it off the balance and sends the order emails.
 import { findGift, spendGift } from '../_lib/gift-ledger.js';
+import { checkOrder } from '../_lib/price-check.js';
 import { send, shell, P, box, money, esc } from '../_lib/gift-credit.js';
 
 export async function onRequestPost(context) {
   const env = context.env;
   try {
     const b = await context.request.json();
-    const price = Math.round(parseFloat(b.price) * 100) / 100;
+    const chk = checkOrder(b); // cg-pricecheck
+    if (chk.error) return json({ ok: false, error: chk.error }, 400);
+    const price = chk.cents / 100;
     const c = b.customer || {};
     if (!(price > 0) || !c.email || !c.address || !c.address.line1) return json({ ok: false, error: 'Please fill in your contact and shipping details.' }, 400);
     if (Array.isArray(b.gifts) && b.gifts.length) return json({ ok: false, error: 'Gift credits cannot be used to buy new gift credits.' }, 400);

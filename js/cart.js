@@ -235,6 +235,14 @@
       var cn = btn.getAttribute('data-item-custom' + n + '-name'), cv = btn.getAttribute('data-item-custom' + n + '-value');
       if (cn && cv) opts.push(cn + ': ' + cv);
     }
+    // cg-engrave: the chosen size is read straight from the page, and the engraving travels with the ring
+    [['ring-size', 'Ring Size'], ['bracelet-size', 'Bracelet Size']].forEach(function(f) {
+      var el = document.getElementById(f[0]);
+      if (el && el.value && !opts.some(function(o) { return o.indexOf(f[1] + ':') === 0; })) opts.push(f[1] + ': ' + el.value);
+    });
+    var eg = document.getElementById('cg-engraving');
+    var egv = eg ? eg.value.replace(/[|<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 25) : '';
+    if (egv) opts.push('Engraving: \u201c' + egv + '\u201d');
     var product = {
       id: btn.getAttribute('data-item-id') + (opts.length ? '|' + opts.join('|') : ''),
       name: btn.getAttribute('data-item-name') + (opts.length ? ' \u2014 ' + opts.join(', ') : ''),

@@ -1,3 +1,4 @@
+import { checkOrder } from '../_lib/price-check.js';
 import { findGift, normCode } from '../_lib/gift-ledger.js';
 
 export async function onRequestPost(context) {
@@ -10,7 +11,9 @@ export async function onRequestPost(context) {
 
   try {
     const body = await context.request.json();
-    let amount = Math.round(parseFloat(body.price) * 100);
+    const chk = checkOrder(body); // cg-pricecheck
+    if (chk.error) return new Response(JSON.stringify({error: chk.error}), {status: 400, headers: cors()});
+    let amount = chk.cents;
 
     if (!amount || amount < 50) {
       return new Response(JSON.stringify({error: 'Invalid amount'}), {status: 400, headers: cors()});
@@ -23,7 +26,7 @@ export async function onRequestPost(context) {
       if (!g || g.balance <= 0) {
         return new Response(JSON.stringify({error: 'That gift credit code could not be used. Please remove it and try again.'}), {status: 400, headers: cors()});
       }
-      const giftsTotal = Math.round((Array.isArray(body.gifts) ? body.gifts : []).reduce((s, x) => s + (parseFloat(x.amount) || 0), 0) * 100);
+      const giftsTotal = chk.giftCents;
       const eligible = Math.max(0, amount - giftsTotal);
       credit = Math.min(Math.round(g.balance * 100), eligible);
       creditCode = g.code;

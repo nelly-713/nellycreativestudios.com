@@ -704,6 +704,10 @@
     return (cartItems[0]?.price || 0) * qty;
   }
 
+  function orderItems() { // cg-pricecheck
+    return cartItems.map(function(i){ return { id: i.id, price: i.price, qty: isCart ? i.qty : qty, gift: !!i.gift }; });
+  }
+
   function updateTotals() {
     try { localStorage.setItem('ncs_last_order', JSON.stringify({value:cartTotal(),items:cartItems.map(function(i){return {item_id:i.id,item_name:i.name,price:i.price,quantity:(isCart?i.qty:qty)};})})); } catch(e) {}
     document.getElementById('summary-subtotal').textContent = fmt(cartTotal());
@@ -760,6 +764,7 @@
           productId: isCart ? 'cart' : (cartItems[0]?.id || ''),
           productName: name,
           price: total,
+          items: orderItems(),
           gifts: gifts,
           giftOnly: giftOnly,
           giftCode: giftCode
@@ -932,7 +937,7 @@
     if (giftCovered) {
       try {
         const r = await fetch('/api/gift-redeem-full', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          giftCode: giftCode, price: cartTotal().toFixed(2), gifts: gifts,
+          giftCode: giftCode, price: cartTotal().toFixed(2), items: orderItems(), gifts: gifts,
           productName: isCart ? cartItems.map(function(i){ return i.name + ' x' + i.qty; }).join(', ') : (cartItems[0]?.name || 'Fine Jewelry'),
           customer: { email: email, firstName: firstName, lastName: lastName, phone: document.getElementById('phone').value, address: addr }
         }) });
