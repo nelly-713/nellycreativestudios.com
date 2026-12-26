@@ -30,6 +30,9 @@ export const PRICES = {
 "amethyst-diamond-gold-huggies": [
 2170.0
 ],
+"aquamarine-gold-ring": [
+3500.0
+],
 "aquamarine-silver-huggies": [
 710.0
 ],
@@ -44,6 +47,9 @@ export const PRICES = {
 ],
 "champagne-gold-peony-flower-brooch": [
 3900.0
+],
+"chrome-tourmaline-gold-ring": [
+7700.0
 ],
 "classic-gold-hoops": [
 2100.0
@@ -212,6 +218,9 @@ export const PRICES = {
 ],
 "solitaire-diamond-ring": [
 1570.0
+],
+"sphene-gold-ring": [
+3900.0
 ],
 "star-diamond-poppy-gold-brooch": [
 5550.0

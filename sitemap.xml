@@ -727,4 +727,25 @@
   <url><loc>https://nellycreativestudios.com/pages/hammered-links.html</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://nellycreativestudios.com/pages/rare-gemstones.html</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
   <url><loc>https://nellycreativestudios.com/pages/for-him.html</loc><lastmod>2026-12-25</lastmod><priority>0.8</priority><changefreq>weekly</changefreq></url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/products/chrome-tourmaline-gold-ring</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://nellycreativestudios.com/images/chrome-tourmaline-gold-ring.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/products/aquamarine-gold-ring</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://nellycreativestudios.com/images/aquamarine-gold-ring.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/products/sphene-gold-ring</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image><image:loc>https://nellycreativestudios.com/images/sphene-gold-ring.jpg</image:loc></image:image>
+  </url>
 </urlset>
