@@ -1,19 +1,25 @@
-/* cg-zoom: rest the pointer on a product photo to look closer (cards 3x, the main photo of a piece 2x); waits a moment so scrolling past does not zoom to look closer; the zoom follows the cursor (mouse and trackpad only) */
+/* cg-zoom: on a piece's own page the main photo zooms 2x right away; on shop cards a photo zooms 3x after the pointer rests on the same spot for 1.5 seconds, so scrolling past never zooms to look closer; the zoom follows the cursor (mouse and trackpad only) */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var css = document.createElement('style');
   css.textContent = '.product-img,.pdp-related-imgwrap,.pdp-main-wrap{cursor:zoom-in}' +
     '.cg-zooming img{transition:transform .25s ease-out !important}';
   document.head.appendChild(css);
-  var SCALE = 3, PAGE_SCALE = 2, DELAY = 350;
-  var cur = null, timer = null, zoomed = false, lastScroll = 0, lx = 0, ly = 0;
+  var SCALE = 3, PAGE_SCALE = 2, CARD_WAIT = 1500, AREA = 40;
+  var cur = null, timer = null, zoomed = false, lastScroll = 0, lx = 0, ly = 0, ax = 0, ay = 0;
   function wrapOf(t) { return t && t.closest ? t.closest('.product-img, .pdp-related-imgwrap, .pdp-main-wrap') : null; }
-  function imgOf(w) { return w.classList.contains('pdp-main-wrap') ? (document.getElementById('pdp-main') || w.querySelector('img')) : w.querySelector('img'); }
+  function isMain(w) { return w.classList.contains('pdp-main-wrap'); }
+  function imgOf(w) { return isMain(w) ? (document.getElementById('pdp-main') || w.querySelector('img')) : w.querySelector('img'); }
   function aim(w, img) {
     var r = w.getBoundingClientRect();
     var x = Math.max(0, Math.min(100, (lx - r.left) / r.width * 100));
     var y = Math.max(0, Math.min(100, (ly - r.top) / r.height * 100));
     img.style.transformOrigin = x + '% ' + y + '%';
+  }
+  function zoomIn(w, img) {
+    w.classList.add('cg-zooming'); aim(w, img);
+    img.style.transform = 'scale(' + (isMain(w) ? PAGE_SCALE : SCALE) + ')';
+    img.style.filter = 'grayscale(0%)'; zoomed = true;
   }
   function off() {
     clearTimeout(timer); timer = null;
@@ -28,20 +34,20 @@
     lx = e.clientX; ly = e.clientY;
     var w = wrapOf(e.target);
     if (w !== cur) off();
-    if (!w || Date.now() - lastScroll < 250) return;
+    if (!w) return;
     var img = imgOf(w); if (!img) return;
-    cur = w;
+    if (isMain(w)) { cur = w; if (zoomed) aim(w, img); else zoomIn(w, img); return; }   // the piece's own page: zoom right away
+    if (Date.now() - lastScroll < 250) return;
     if (zoomed) { aim(w, img); return; }
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      if (cur !== w) return;
-      w.classList.add('cg-zooming'); aim(w, img);
-      img.style.transform = 'scale(' + (w.classList.contains('pdp-main-wrap') ? PAGE_SCALE : SCALE) + ')';
-      img.style.filter = 'grayscale(0%)'; zoomed = true;
-    }, DELAY);
+    // shop cards: zoom only after resting on the same spot for 1.5 seconds
+    if (cur !== w || Math.abs(lx - ax) > AREA || Math.abs(ly - ay) > AREA || !timer) {
+      cur = w; ax = lx; ay = ly; clearTimeout(timer);
+      timer = setTimeout(function () { timer = null; if (cur === w) zoomIn(w, img); }, CARD_WAIT);
+    }
   }, { passive: true });
-  window.addEventListener('scroll', function () { lastScroll = Date.now(); off(); }, { passive: true });
-  window.addEventListener('wheel', function () { lastScroll = Date.now(); off(); }, { passive: true });
+  function scrolled() { lastScroll = Date.now(); if (cur && !isMain(cur)) off(); }
+  window.addEventListener('scroll', scrolled, { passive: true });
+  window.addEventListener('wheel', scrolled, { passive: true });
   document.addEventListener('mouseout', function (e) {
     var w = wrapOf(e.target); if (!w || w !== cur) return;
     if (e.relatedTarget && w.contains(e.relatedTarget)) return;
