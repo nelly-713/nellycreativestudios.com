@@ -1,28 +1,94 @@
-/* cg-zoom: hover over a product photo (cards 3x, the main photo of a piece 2x) to look closer; the zoom follows the cursor (mouse and trackpad only) */
+/* cg-zoom: rest the pointer on a product photo to look closer (cards 3x, the main photo of a piece 2x); waits a moment so scrolling past does not zoom to look closer; the zoom follows the cursor (mouse and trackpad only) */
 (function () {
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var css = document.createElement('style');
   css.textContent = '.product-img,.pdp-related-imgwrap,.pdp-main-wrap{cursor:zoom-in}' +
     '.cg-zooming img{transition:transform .25s ease-out !important}';
   document.head.appendChild(css);
-  var SCALE = 3, PAGE_SCALE = 2;
+  var SCALE = 3, PAGE_SCALE = 2, DELAY = 350;
+  var cur = null, timer = null, zoomed = false, lastScroll = 0, lx = 0, ly = 0;
   function wrapOf(t) { return t && t.closest ? t.closest('.product-img, .pdp-related-imgwrap, .pdp-main-wrap') : null; }
-  document.addEventListener('mousemove', function (e) {
-    var w = wrapOf(e.target); if (!w) return;
-    var img = w.classList.contains('pdp-main-wrap') ? (document.getElementById('pdp-main') || w.querySelector('img')) : w.querySelector('img'); if (!img) return;
+  function imgOf(w) { return w.classList.contains('pdp-main-wrap') ? (document.getElementById('pdp-main') || w.querySelector('img')) : w.querySelector('img'); }
+  function aim(w, img) {
     var r = w.getBoundingClientRect();
-    var x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
-    var y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
-    w.classList.add('cg-zooming');
+    var x = Math.max(0, Math.min(100, (lx - r.left) / r.width * 100));
+    var y = Math.max(0, Math.min(100, (ly - r.top) / r.height * 100));
     img.style.transformOrigin = x + '% ' + y + '%';
-    img.style.transform = 'scale(' + (w.classList.contains('pdp-main-wrap') ? PAGE_SCALE : SCALE) + ')';
-    img.style.filter = 'grayscale(0%)';
+  }
+  function off() {
+    clearTimeout(timer); timer = null;
+    if (cur && zoomed) {
+      var w = cur, img = imgOf(w);
+      if (img) { img.style.transform = ''; img.style.transformOrigin = ''; img.style.filter = ''; }
+      setTimeout(function () { w.classList.remove('cg-zooming'); }, 260);
+    }
+    zoomed = false; cur = null;
+  }
+  document.addEventListener('mousemove', function (e) {
+    lx = e.clientX; ly = e.clientY;
+    var w = wrapOf(e.target);
+    if (w !== cur) off();
+    if (!w || Date.now() - lastScroll < 250) return;
+    var img = imgOf(w); if (!img) return;
+    cur = w;
+    if (zoomed) { aim(w, img); return; }
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (cur !== w) return;
+      w.classList.add('cg-zooming'); aim(w, img);
+      img.style.transform = 'scale(' + (w.classList.contains('pdp-main-wrap') ? PAGE_SCALE : SCALE) + ')';
+      img.style.filter = 'grayscale(0%)'; zoomed = true;
+    }, DELAY);
   }, { passive: true });
+  window.addEventListener('scroll', function () { lastScroll = Date.now(); off(); }, { passive: true });
+  window.addEventListener('wheel', function () { lastScroll = Date.now(); off(); }, { passive: true });
   document.addEventListener('mouseout', function (e) {
-    var w = wrapOf(e.target); if (!w) return;
+    var w = wrapOf(e.target); if (!w || w !== cur) return;
     if (e.relatedTarget && w.contains(e.relatedTarget)) return;
-    var img = w.classList.contains('pdp-main-wrap') ? (document.getElementById('pdp-main') || w.querySelector('img')) : w.querySelector('img'); if (!img) return;
-    img.style.transform = ''; img.style.transformOrigin = ''; img.style.filter = '';
-    setTimeout(function () { w.classList.remove('cg-zooming'); }, 260);
+    off();
   }, { passive: true });
+})();
+/* cg-zoom-touch: on phones and tablets, press and hold the main photo of a piece to zoom 2x, drag to look around, let go to zoom out; a quick tap still opens the full screen view */
+(function () {
+  if (!('ontouchstart' in window)) return;
+  var wrap = document.querySelector('.pdp-main-wrap'); if (!wrap) return;
+  var css = document.createElement('style');
+  css.textContent = '.pdp-main-wrap img{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}' +
+    '.pdp-main-wrap.cg-tzoom img{transition:transform .2s ease-out !important}';
+  document.head.appendChild(css);
+  var timer = null, zoomed = false, sx = 0, sy = 0, eatClick = false;
+  function img() { return document.getElementById('pdp-main') || wrap.querySelector('img'); }
+  function aim(t) {
+    var r = wrap.getBoundingClientRect(), i = img(); if (!i) return;
+    var x = Math.max(0, Math.min(100, (t.clientX - r.left) / r.width * 100));
+    var y = Math.max(0, Math.min(100, (t.clientY - r.top) / r.height * 100));
+    i.style.transformOrigin = x + '% ' + y + '%';
+  }
+  function reset() {
+    clearTimeout(timer); timer = null;
+    var i = img();
+    if (zoomed && i) { i.style.transform = ''; i.style.transformOrigin = ''; setTimeout(function () { wrap.classList.remove('cg-tzoom'); }, 220); }
+    zoomed = false;
+  }
+  wrap.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { reset(); return; }
+    var t = e.touches[0]; sx = t.clientX; sy = t.clientY; eatClick = false;
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      var i = img(); if (!i) return;
+      zoomed = true; eatClick = true; wrap.classList.add('cg-tzoom');
+      aim({ clientX: sx, clientY: sy }); i.style.transform = 'scale(2)';
+    }, 300);
+  }, { passive: true });
+  wrap.addEventListener('touchmove', function (e) {
+    var t = e.touches[0]; if (!t) return;
+    if (zoomed) { e.preventDefault(); aim(t); return; }
+    if (Math.abs(t.clientX - sx) > 10 || Math.abs(t.clientY - sy) > 10) { clearTimeout(timer); timer = null; }
+  }, { passive: false });
+  wrap.addEventListener('touchend', reset, { passive: true });
+  wrap.addEventListener('touchcancel', reset, { passive: true });
+  wrap.addEventListener('contextmenu', function (e) { if (zoomed || eatClick) e.preventDefault(); });
+  wrap.addEventListener('click', function (e) {
+    if (eatClick) { e.preventDefault(); e.stopImmediatePropagation(); eatClick = false; }
+  }, true);
 })();
