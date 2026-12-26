@@ -5,7 +5,7 @@
   css.textContent = '.product-img,.pdp-related-imgwrap{cursor:zoom-in}' +
     '.cg-zooming img{transition:transform .25s ease-out !important}';
   document.head.appendChild(css);
-  var SCALE = 2.2;
+  var SCALE = 2.5;
   function wrapOf(t) { return t && t.closest ? t.closest('.product-img, .pdp-related-imgwrap') : null; }
   document.addEventListener('mousemove', function (e) {
     var w = wrapOf(e.target); if (!w) return;
