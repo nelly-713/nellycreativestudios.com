@@ -2,8 +2,7 @@
 (function () {
   if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   var css = document.createElement('style');
-  css.textContent = '.product-img,.pdp-related-imgwrap,.pdp-main-wrap{cursor:zoom-in}' +
-    '.cg-zooming img{transition:transform .25s ease-out !important}';
+  css.textContent = '.cg-zooming img{transition:transform .25s ease-out !important}';
   document.head.appendChild(css);
   var SCALE = 3, PAGE_SCALE = 2, CARD_WAIT = 1500, AREA = 40;
   var cur = null, timer = null, zoomed = false, lastScroll = 0, lx = 0, ly = 0, ax = 0, ay = 0;
