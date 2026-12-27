@@ -23,10 +23,10 @@
   Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
 
 /css/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
 
 /js/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
 
 # cg-tryon: the try-on test page needs the camera and the face-tracking library
 /pages/try-on-test*
@@ -35,3 +35,9 @@
   X-Robots-Tag: noindex, nofollow
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; connect-src 'self' https://cdn.jsdelivr.net data: blob:; worker-src 'self' blob:
+
+# cg-perf icons: small files that rarely change
+/favicon*
+  Cache-Control: public, max-age=2592000
+/apple-touch-icon*
+  Cache-Control: public, max-age=2592000

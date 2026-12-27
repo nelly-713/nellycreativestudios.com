@@ -17,6 +17,8 @@
     img.style.transformOrigin = x + '% ' + y + '%';
   }
   function zoomIn(w, img) {
+    var full = img.getAttribute('data-full');   // grid photos are light copies: fetch the full photo for a sharp zoom
+    if (full && !img.getAttribute('data-cg-full')) { img.setAttribute('data-cg-full', '1'); var pre = new Image(); pre.onload = function () { img.src = full; }; pre.src = full; }
     w.classList.add('cg-zooming'); aim(w, img);
     img.style.transform = 'scale(' + (isMain(w) ? PAGE_SCALE : SCALE) + ')';
     img.style.filter = 'grayscale(0%)'; zoomed = true;
