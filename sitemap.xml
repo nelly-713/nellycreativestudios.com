@@ -744,6 +744,9 @@
   <url><loc>https://nellycreativestudios.com/pages/products/22k-gold-granulation-organic-bracelet</loc><lastmod>2026-11-05</lastmod><priority>0.8</priority><changefreq>monthly</changefreq>
   
     <image:image><image:loc>https://nellycreativestudios.com/images/celestial-garden-22k-gold-granulation-organic-bracelet.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nellycreativestudios.com/images/22k-gold-granulation-hex-nut-bracelet.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nellycreativestudios.com/images/22k-gold-granulation-hex-nut-bracelet-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nellycreativestudios.com/images/22k-gold-granulation-hex-nut-bracelet-3.jpg</image:loc></image:image>
   </url>
   <url><loc>https://nellycreativestudios.com/pages/products/double-wrap-kazakhstan-turquoise-bracelet</loc><lastmod>2026-11-05</lastmod><priority>0.8</priority><changefreq>monthly</changefreq>
   
@@ -912,5 +915,13 @@
   
     <image:image><image:loc>https://nellycreativestudios.com/images/sphene-gold-ring.jpg</image:loc></image:image>
     <image:image><image:loc>https://nellycreativestudios.com/images/sphene-gold-ring-view-1.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/products/22k-gold-granulation-diamond-screw-bracelet</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  
+    <image:image><image:loc>https://nellycreativestudios.com/images/22k-gold-granulation-diamond-screw-bracelet.jpg</image:loc></image:image>
   </url>
 </urlset>
