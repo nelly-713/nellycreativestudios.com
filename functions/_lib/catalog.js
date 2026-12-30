@@ -162,9 +162,6 @@ export const PRICES = {
 "palladium-white-gold-pink-diamond-ring": [
 4250.0
 ],
-"paraiba-tourmaline-diamond-platinum-huggies": [
-51750.0
-],
 "perfectly-mismatched-gold-hoops": [
 2250.0
 ],

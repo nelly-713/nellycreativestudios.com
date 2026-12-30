@@ -829,7 +829,7 @@
       });
       const expressCheckout = expressElements.create('expressCheckout', {
         buttonType: { applePay: 'buy', googlePay: 'buy' },
-        paymentMethods: { applePay: 'always', googlePay: 'always' } // cg-wallets
+        paymentMethods: { applePay: 'always', googlePay: 'always', amazonPay: 'auto', paypal: 'auto', link: 'auto' } // cg-wallets
       });
       expressCheckout.mount('#express-checkout');
       expressCheckout.on('confirm', async () => {
