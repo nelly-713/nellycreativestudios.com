@@ -246,6 +246,9 @@ export const PRICES = {
 "twinkle-twinkle-little-star-gold-poppy-old-mine-diamond-earrings": [
 6700.0
 ],
+"twinkle-twinkle-little-star-pave-peony-platinum-old-mine-diamond-earrings": [
+14750.0
+],
 "twinkle-twinkle-little-star-peony-platinum-old-mine-diamond-earrings": [
 9700.0
 ],

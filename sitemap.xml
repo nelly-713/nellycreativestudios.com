@@ -925,4 +925,13 @@
     <image:image><image:loc>https://nellycreativestudios.com/images/22k-gold-granulation-diamond-screw-bracelet.jpg</image:loc></image:image>
   </url>
   <url><loc>https://nellycreativestudios.com/pages/journal/zodiac-signs-greek-mythology</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority><changefreq>monthly</changefreq><image:image><image:loc>https://nellycreativestudios.com/images/zodiac-collection-journal.jpg</image:loc></image:image></url>
+  <url>
+    <loc>https://nellycreativestudios.com/pages/products/twinkle-twinkle-little-star-pave-peony-platinum-old-mine-diamond-earrings</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  
+    <image:image><image:loc>https://nellycreativestudios.com/images/twinkle-twinkle-little-star-pave-peony-platinum-old-mine-diamond-earrings.jpg</image:loc></image:image>
+    <image:image><image:loc>https://nellycreativestudios.com/images/twinkle-twinkle-little-star-pave-peony-platinum-old-mine-diamond-earrings-2.jpg</image:loc></image:image>
+  </url>
 </urlset>
